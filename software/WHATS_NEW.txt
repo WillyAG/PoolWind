@@ -1,4 +1,18 @@
-What's new in PoolWind v15.12
+What's new in PoolWind v16.1
+
+- Swim Plot is much quicker. The days the calendar has read for its
+  averages aren't read again for the plot, and the plot itself is made
+  several times faster: about 2 seconds from OK for a month of swims (was
+  11). Days inside a range already plotted come up at once. The first
+  plot after turning the Pi on no longer waits for its smoothing to load.
+- Swim Plot's Pump button is there only while the pump runs, and turns it
+  off at one touch, for emergencies. The pump is turned on from the main
+  screen (OnOff).
+- Developer settings (setup guide, settings table):
+  'stretchBodyComCorrectionSwitch' (on) and 'freshStartComEmaSwitch'
+  (off); with developerMode off they stay as they are built in.
+
+What was new in PoolWind v15.12
 
 - Swim Plot's date screen: "Use: Swimmer Pace-Volt / Master Pace-Volt"
   (was "dataset"): it picks the Paces the swims are shown in. With no

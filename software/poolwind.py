@@ -1,5 +1,21 @@
 
 if True:  # keep this here as an  easy way to skip over all this
+    # poolwindAI_v16.1   -- THE NEXT VERSION. Bill, 2026-12-03: "Let's
+    #                       archive v15.12 and name the new version to
+    #                       v16.1". Starts as a copy of v15.12 with the
+    #                       changes made after its Release (listed under
+    #                       v15.12, "After the release"): the developer
+    #                       switches 'stretchBodyComCorrectionSwitch' and
+    #                       'freshStartComEmaSwitch', Swim Plot's speed-ups
+    #                       (smoothing loaded in the background, the
+    #                       calendar's days kept for the plot, a smaller
+    #                       range cut out of a bigger one, the rows built
+    #                       with numpy) and its Pump buttons only while the
+    #                       pump runs, off at one touch. PoolWindTest only
+    #                       until Bill publishes it; then the update notice
+    #                       offers it to v15.12 users (version_tuple:
+    #                       (16, 1) > (15, 12)).
+    #
     # poolwindAI_v15.12  -- v15.10 WITH v15.11's FIXES, NO OCEAN SWIM. Bill,
     #                       2026-11-18: "I'm leaning toward going back to
     #                       V15.10 and leapfrogging to V15.12 with only the
@@ -30,6 +46,66 @@ if True:  # keep this here as an  easy way to skip over all this
     #                         curves."), the plot's title too ("Using Master
     #                         Pace-Volt"); with no stick, greyed, it shows
     #                         Master (the table used then).
+    #                       After the release (PoolWindTest only):
+    #                       - Developer 'stretchBodyComCorrectionSwitch'
+    #                         (built in True): False turns off
+    #                         BodyCoMCorrection's stretch, the smoothed CoM
+    #                         used as measured (live); always on with
+    #                         developerMode off (Bill, 2026-11-23: "When
+    #                         True, stretch works normally. When False, no
+    #                         stretch occcurs.").
+    #                       - Developer 'freshStartComEmaSwitch' (built in
+    #                         False): entering the swim zone after a
+    #                         wind-down, the CoM filter starts fresh from the
+    #                         swimmer's own positions (1/n for the first
+    #                         1/alpha frames) instead of climbing up from the
+    #                         wind-down's zeros (live); never on with
+    #                         developerMode off (Bill, 2026-12-02: "When
+    #                         swimmer enters the swim zone the CoM EMA
+    #                         shouldn't average  in the prior zeros.").
+    #                       - Swim Plot's Pace smoothing (scipy) loaded in
+    #                         the background when the date screen opens
+    #                         (preload_plot_smoothing): the first plot waited
+    #                         6 s for it after the Pi was turned on (Bill,
+    #                         2026-12-02, option 2).
+    #                       - Swim Plot: days inside a range already prepared
+    #                         are cut out of it (_cut_from_kept), not built
+    #                         again: three weeks inside Nov 1-Dec 2 took
+    #                         0.4 s instead of 10.6 s, the same rows (Bill,
+    #                         2026-12-02: "the data needed is a subset of the
+    #                         full prior month and this month that was
+    #                         initially loaded and shouldn't need to be
+    #                         loaded again.").
+    #                       - Swim Plot: the calendar reads a month's days the
+    #                         way the plot does (App.plot_day) and keeps them,
+    #                         so OK doesn't read them again: Nov 9-Dec 3 after
+    #                         opening November 0.2 s instead of 5.9 s; the
+    #                         calendar's own read 4.4-5.1 s instead of 6 s
+    #                         (today's Pace looked up once per voltage in
+    #                         redo_in_today, the log's normal rows read in one
+    #                         go, the days joined as arrays). The same numbers
+    #                         and rows (Bill, 2026-12-03: "There shuld be no
+    #                         more reading data but the same 'reaqding your
+    #                         data' message came up again and a delay while
+    #                         doing so.").
+    #                       - Swim Plot's rows built with numpy (build_arrays),
+    #                         not row by row: OK to plot Nov 9-Dec 3 1.4 s
+    #                         instead of 7.6 s, the month 2.0 s instead of
+    #                         11.1 s; the same rows, value for value (163
+    #                         ranges checked) (Bill, 2026-12-03: "Yes, go
+    #                         ahead with option 1").
+    #                       - Swim Plot's Pump buttons (date screen, video
+    #                         screen) shown only while the pump runs, to turn
+    #                         it off; it's turned on from the main screen
+    #                         (Bill, 2026-12-03: "I should be able to turn the
+    #                         pump off in those menus but only able to turn
+    #                         the pump on in the main menu"); one touch, no
+    #                         "Are you sure?" ("we don't need the "Are you
+    #                         sure" popup anymore. Just turn the pump off.").
+    #                       Published 2026-11-19 (Release v15.12, without the
+    #                       changes after it). Archived 2026-12-03; v16.1
+    #                       next (Bill: "Let's archive v15.12 and name the
+    #                       new version to v16.1").
     #
     # poolwindAI_v15.10  -- THE NEXT VERSION. Bill, 2026-11-07: "archive
     #                       v15.8 and start v15.10" (v15.9 meant: published
@@ -837,6 +913,20 @@ BUILT_IN_DEFAULTS = {
     'paceTrace': False,                  # developer: pace_trace_*.csv debug file, ~15 MB/hour (live)
     'comBar': True,                      # developer: the CoM bar, pool screen and replay (live)
     'readouts': True,                    # developer: the dIdx / V / CoM numbers on the pool screen (live)
+    # developer: BodyCoMCorrection's stretch of the CoM to the walls (toes
+    # to the back wall = 0, fingertips to the jet end = 1000). False: the
+    # smoothed CoM is used as measured, no stretch (live). Users (developerMode
+    # off) always have it on (DEVELOPER_KEYS). Bill, 2026-11-23: "When True,
+    # stretch works normally. When False, no stretch occcurs."
+    'stretchBodyComCorrectionSwitch': True,
+    # developer: entering the swim zone after a wind-down (fed 10), the CoM
+    # filter starts fresh from the swimmer's own positions -- the first
+    # frames averaged among themselves (1/n), the 'CoM filter Alpha' EMA
+    # after 1/alpha frames -- instead of climbing up from the wind-down's
+    # zeros (live). Users (developerMode off) never have it (DEVELOPER_KEYS).
+    # Bill, 2026-12-02: "When swimmer enters the swim zone the CoM EMA
+    # shouldn't average  in the prior zeros." ... "build it with the switch"
+    'freshStartComEmaSwitch': False,
     'Runtime: hotReloadParameters': True,  # pick up defaults-file and USB-stick edits while running
 
     # --- swim zone highlight ---
@@ -2351,7 +2441,8 @@ class App:
         print("Calibration saved to", self.calibration_path)
 
     DEVELOPER_KEYS = ("workplace (home or pool or default)", "capture_device (camera or video)",
-                      "display_device (work or pool)", "Valve (real or simulate)")
+                      "display_device (work or pool)", "Valve (real or simulate)",
+                      "stretchBodyComCorrectionSwitch", "freshStartComEmaSwitch")
 
     CHOICE_SETTINGS = {"workplace (home or pool or default)": ("home", "pool", "default"),
                        "capture_device (camera or video)":    ("camera", "video"),
@@ -3144,12 +3235,32 @@ class App:
         self._pump_monitor.start(250)
 
     def register_pump_button(self, btn, extra=""):
-        """A Qt pump button that shows the pump (style_pump_button)."""
+        """A Qt pump button that shows the pump (style_pump_button), off
+        the main screen (Swim Plot's): there only while the pump runs, to
+        turn it off; it's turned on from the main screen (Bill, 2026-12-03:
+        "I should be able to turn the pump off in those menus but only able
+        to turn the pump on in the main menu"). Its place in the row is kept
+        while it's hidden, so the other buttons don't move."""
         btn._pump_extra = extra
+        policy = btn.sizePolicy()
+        policy.setRetainSizeWhenHidden(True)
+        btn.setSizePolicy(policy)
         if not hasattr(self, "_pump_buttons"):
             self._pump_buttons = []
         self._pump_buttons.append(btn)
-        style_pump_button(btn, self.pump_button_on(), extra)
+        on = self.pump_button_on()
+        style_pump_button(btn, on, extra)
+        btn.setVisible(on)
+
+    def pump_off_now(self):
+        """Swim Plot's pump buttons, for emergencies: the pump off at one
+        touch, no "Are you sure?" (Bill, 2026-12-03: "we don't need the "Are
+        you sure" popup anymore. Just turn the pump off."); never on: if the
+        pump has already stopped, nothing."""
+        if self._remote_locked or self.pump_switch.busy or getattr(self, "_pump_pulsing", False):
+            return
+        if self.pump_is_on():
+            self.switch_pump(False)
 
     def _pump_monitor_tick(self):
         if getattr(self, "_already_shutdown", False):
@@ -3163,6 +3274,8 @@ class App:
                 if shiboken6 is not None and not shiboken6.isValid(b):
                     continue                    # its window has closed
                 style_pump_button(b, shown, getattr(b, "_pump_extra", ""))
+                if b.isHidden() == shown:
+                    b.setVisible(shown)         # only while the pump runs (register_pump_button)
                 alive.append(b)
             except RuntimeError:
                 pass
@@ -3986,6 +4099,7 @@ class App:
         zones_raw   = []
         volts_raw   = []    # columns 10-11 (since v15.7): the row's ruler (redo_in_today)
         tpace_raw   = []
+        rows        = []    # each row's 11 values, made columns at the end
 
         if not os.path.isfile(csv_path):
             if with_com:
@@ -4000,6 +4114,19 @@ class App:
                     continue
 
                 parts = line.split(",")
+                # A row of today's 11 columns, all readable, in one go (the
+                # calendar reads a month through here, 2026-12-03); anything
+                # else read column by column below, as before
+                if len(parts) == 11:
+                    try:
+                        row = (float(parts[0]), float(parts[1]), float(parts[2]), int(parts[3]),
+                               int(parts[4]), float(parts[5]), float(parts[6]), float(parts[7]),
+                               float(parts[8]), float(parts[9]), float(parts[10]))
+                    except ValueError:
+                        pass
+                    else:
+                        rows.append(row)
+                        continue
                 if len(parts) < 5:
                     continue
 
@@ -4028,23 +4155,19 @@ class App:
                 except ValueError:
                     rv = rp = float("nan")
 
-                time_raw.append(t)
-                pace_raw.append(p)
-                dist_raw.append(d)
-                segment_raw.append(seg)
-                frame_raw.append(frm)
-                comh_raw.append(ch)
-                comw_raw.append(cw)
-                zone_raw.append(zn)
-                zones_raw.append(zs)
-                volts_raw.append(rv)
-                tpace_raw.append(rp)
+                rows.append((t, p, d, seg, frm, ch, cw, zn, zs, rv, rp))
+
+        # the rows as columns, in their order
+        if rows:
+            (time_raw, pace_raw, dist_raw, segment_raw, frame_raw, comh_raw, comw_raw,
+             zone_raw, zones_raw, volts_raw, tpace_raw) = map(list, zip(*rows))
 
         # Shown in today's calibration (redo=False: as logged, e.g. today's
         # totals carried on at a restart)
+        self._last_parse_redone = False
         if redo and time_raw:
-            pace_raw, dist_raw, _ = redo_in_today(pace_raw, dist_raw, volts_raw, tpace_raw,
-                                                  self.plot_pace_from_voltage())
+            pace_raw, dist_raw, self._last_parse_redone = redo_in_today(
+                pace_raw, dist_raw, volts_raw, tpace_raw, self.plot_pace_from_voltage())
 
         if with_com:
             return (time_raw, pace_raw, dist_raw, segment_raw, frame_raw,
@@ -4106,6 +4229,35 @@ class App:
 
         return time_raw, pace_raw, dist_raw, segment_raw, frame_raw
 
+    def plot_day(self, d):
+        """One day's swim log for Swim Plot and the calendar's averages,
+        read once and kept while PoolWind runs: (columns (time, Pace,
+        distance, segment, frame, CoM_h, CoM_w, zone, zones) as arrays, in
+        today's calibration; every row redone?). Read again after a new
+        stick or another Pace table (apply_pace_table), or if its log
+        changed (Bill, 2026-11-01: "Yes, keep the plot data too. But if the
+        day selection changes, wouldn't the plot data change as well?": a
+        new range reads only the days not read yet). The calendar reads a
+        month's days through here, so OK doesn't read them again (Bill,
+        2026-12-03: "There shuld be no more reading data but the same
+        'reaqding your data' message came up again and a delay while doing
+        so."). Arrays, not lists: a quarter of the memory for months
+        browsed."""
+        csv_path = os.path.join(self.data_dir, f"{d.isoformat()}.csv")
+        try:
+            log_time = os.path.getmtime(csv_path)
+        except OSError:
+            log_time = None
+        store = self.__dict__.setdefault("_plot_store", {})
+        key = (self.data_dir, bool(getattr(self, "plot_master", False)), d)
+        kept = store.get(key)
+        if kept is None or kept[0] != log_time:
+            parsed = self._parse_csv_file(csv_path, with_com=True)
+            kept = (log_time, tuple(np.asarray(c) for c in parsed),
+                    bool(parsed[0]) and self._last_parse_redone)
+            store[key] = kept
+        return kept[1], kept[2]
+
     def load_csv_range(self, from_date, to_date, progress_cb=None):
         """
         Load and concatenate daily CSVs for every date in [from_date, to_date]
@@ -4119,67 +4271,38 @@ class App:
         incremental "loading..." progress on a large range instead of one
         long blocking call with no feedback.
         """
-        time_raw, pace_raw, dist_raw, segment_raw, frame_raw, date_raw = [], [], [], [], [], []
-        comh_raw, comw_raw, zone_raw, zones_raw = [], [], [], []
-
         # cumulative_distance_miles in each day's CSV restarts at 0 for
         # that day (App.total_distance resets on every new run/session).
         # Carry a running offset across days so a multi-day range shows one
         # continuously-accumulating distance instead of resetting per day.
         dist_offset = 0.0
 
+        # The days joined and sorted by time as arrays (2026-12-03: as
+        # Python lists and a sorted() of row tuples it took 1.4 s for
+        # three weeks; the same rows, in the same order: a stable sort)
+        parts = []          # per day: [time, pace, dist, seg, frame, date, CoM_h, CoM_w, zone, zones]
         total_days = (to_date - from_date).days + 1
         day_num = 0
         d = from_date
         while d <= to_date:
             day_num += 1
-            csv_path = os.path.join(self.data_dir, f"{d.isoformat()}.csv")
-            # Each day kept once read, while PoolWind runs, as the
-            # calendar's averages (avg_pace_store): read again after a new
-            # stick or another Pace table (apply_pace_table), or if its log
-            # changed (Bill, 2026-11-01: "Yes, keep the plot data too. But
-            # if the day selection changes, wouldn't the plot data change as
-            # well?": a new range reads only the days not read yet)
-            try:
-                log_time = os.path.getmtime(csv_path)
-            except OSError:
-                log_time = None
-            store = self.__dict__.setdefault("_plot_store", {})
-            key = (self.data_dir, bool(getattr(self, "plot_master", False)), d)
-            kept = store.get(key)
-            if kept is not None and kept[0] == log_time:
-                parsed = kept[1]
-            else:
-                parsed = self._parse_csv_file(csv_path, with_com=True)
-                store[key] = (log_time, parsed)
-            t, p, dist, seg, frm, ch, cw, zn, zs = parsed
-            if dist:
-                days_own_total = dist[-1]   # this day's final distance, before offsetting
-                dist = [x + dist_offset for x in dist]
+            # (the day as read for the calendar, or read now: plot_day)
+            t, p, dist, seg, frm, ch, cw, zn, zs = self.plot_day(d)[0]
+            if len(t):
+                days_own_total = float(dist[-1])   # this day's final distance, before offsetting
+                parts.append([t, p, dist + dist_offset, seg, frm,
+                              np.full(len(t), d.toordinal()), ch, cw, zn, zs])
                 dist_offset += days_own_total
-            date_raw.extend([d.toordinal()] * len(t))
-            time_raw.extend(t)
-            pace_raw.extend(p)
-            dist_raw.extend(dist)
-            segment_raw.extend(seg)
-            frame_raw.extend(frm)
-            comh_raw.extend(ch)
-            comw_raw.extend(cw)
-            zone_raw.extend(zn)
-            zones_raw.extend(zs)
             if progress_cb is not None:
                 progress_cb(day_num, total_days, d)
             d += timedelta(days=1)
 
-        zipped = sorted(zip(time_raw, pace_raw, dist_raw, segment_raw, frame_raw, date_raw,
-                            comh_raw, comw_raw, zone_raw, zones_raw),
-                        key=lambda x: x[0])
-        if zipped:
-            (time_raw, pace_raw, dist_raw, segment_raw, frame_raw, date_raw,
-             comh_raw, comw_raw, zone_raw, zones_raw) = map(list, zip(*zipped))
-        else:
-            time_raw, pace_raw, dist_raw, segment_raw, frame_raw, date_raw = [], [], [], [], [], []
-            comh_raw, comw_raw, zone_raw, zones_raw = [], [], [], []
+        if not parts:
+            return tuple([] for _ in range(10))
+        cols = [np.concatenate([day[k] for day in parts]) for k in range(10)]
+        order = np.argsort(cols[0], kind="stable")
+        (time_raw, pace_raw, dist_raw, segment_raw, frame_raw, date_raw,
+         comh_raw, comw_raw, zone_raw, zones_raw) = (c[order].tolist() for c in cols)
 
         return (time_raw, pace_raw, dist_raw, segment_raw, frame_raw, date_raw,
                 comh_raw, comw_raw, zone_raw, zones_raw)
@@ -4595,10 +4718,24 @@ class QtMainWindow(QMainWindow):  # Version 4.0 original
             # EMA FILTER (CoM_h) — skipped while frozen above
             #===========================================================
             if ema_input_h is not None:
+                # Fresh start ('freshStartComEmaSwitch', developer): every
+                # branch that feeds 10 (a wind-down) arms it; the frames
+                # after the swimmer is found again count up from 1, each
+                # weighted 1/n (frame 1 = the swimmer's own position, then
+                # their average) until 1/n reaches alpha, then the plain EMA
+                a = alpha
+                if branch_taken != "swimmerFound":
+                    self._com_fresh_n = 0
+                elif getattr(self, "_com_fresh_n", None) is not None:
+                    self._com_fresh_n += 1
+                    if self.app.REPdefaults.get("freshStartComEmaSwitch", False):
+                        a = max(alpha, 1.0 / self._com_fresh_n)
+                    if 1.0 / self._com_fresh_n <= alpha:
+                        self._com_fresh_n = None
                 if not hasattr(self, "EMA_CoM_h"):
                     self.EMA_CoM_h = ema_input_h
                 else:
-                    self.EMA_CoM_h = alpha * ema_input_h + (1 - alpha) * self.EMA_CoM_h
+                    self.EMA_CoM_h = a * ema_input_h + (1 - a) * self.EMA_CoM_h
 
                 # Output CoM_h is the EMA result
                 self.CoM_h = round(self.EMA_CoM_h)
@@ -4953,6 +5090,10 @@ class QtMainWindow(QMainWindow):  # Version 4.0 original
         return self.blob_CoM_w, self.blob_CoM_h, corridor_mask
 
     def BodyCoMCorrection(self, CoM):
+        # 'stretchBodyComCorrectionSwitch' False (developer): no stretch, the
+        # CoM as measured (smoothed), only kept within 0-1000
+        if not self.app.REPdefaults.get("stretchBodyComCorrectionSwitch", True):
+            return round(max(0, min(1000, CoM)))
         height, usableSwimLength = self.app.REPdefaults["swimmersHeight,usableSwimLength"]
         back_corr, front_corr = body_corr_spans(height, usableSwimLength)
 
@@ -7651,6 +7792,23 @@ class _MonthOnlyCalendar(QCalendarWidget):
         # not a flat mean of the CSV's raw per-row pace column.
         GAP_SEC = 3
         YARDS_PER_MILE = 1760.0
+        # The day as Swim Plot reads it (App.plot_day), kept for OK's plot,
+        # which then reads nothing again (Bill, 2026-12-03). The same rows,
+        # Paces and distances as read below; logs Swim Plot can't read
+        # (June 2026's three columns) are read below as before.
+        app = getattr(self, "_app", None)
+        if app is not None:
+            cols, redone = app.plot_day(d)
+            ts, dists = cols[0], cols[2]
+            if len(ts):
+                steps = np.diff(ts)
+                total_swimtime_min = float(steps[steps <= GAP_SEC].sum()) / 60.0
+                final_distance = float(dists[-1])
+                if total_swimtime_min <= 0 or final_distance <= 0:
+                    return None
+                avg_rate = final_distance / total_swimtime_min
+                avg_pace = (100.0 / YARDS_PER_MILE) / avg_rate
+                return Utils.DecimalToTime(avg_pace), redone, final_distance
         # In today's calibration (redo_in_today); a day logged before v15.7
         # can't be redone: (text, False), drawn grey
         csv_path = os.path.join(self._pace_data_dir, f"{d.isoformat()}.csv")
@@ -9821,6 +9979,21 @@ class USBDriveSetupDialog(QDialog):
     def get_values(self):
         return self._result
 
+def preload_plot_smoothing():
+    """Swim Plot's Pace smoothing (scipy's savgol_filter) loaded in the
+    background while the date screen is up: loaded at the first plot it
+    took 6 s after the Pi was turned on (0.8 s after a restart), the
+    later plots nothing. Bill, 2026-12-02 (option 2, when the date screen
+    opens: the jet has wound down, so the swim isn't touched)."""
+    def load():
+        try:
+            from scipy.signal import savgol_filter  # noqa: F401 (kept loaded)
+        except Exception:
+            pass                # the plot tries again itself (and copes)
+    if "scipy.signal" not in sys.modules:
+        threading.Thread(target=load, daemon=True).start()
+
+
 class SwimDateRangeDialog(QDialog):
     """
     Two side-by-side calendars ("From" / "To") for picking which day(s) of
@@ -9834,6 +10007,7 @@ class SwimDateRangeDialog(QDialog):
     def __init__(self, app, parent=None, initial_from=None, initial_to=None):
         super().__init__(parent)
         self.app = app
+        preload_plot_smoothing()
         self.setWindowTitle("Select Swim Date(s)")
         self.setModal(True)
 
@@ -9958,6 +10132,7 @@ class SwimDateRangeDialog(QDialog):
         self._keep_highlight_visible(self.from_cal)
         self._style_calendar_dates(self.from_cal, data_dates)
         self.from_cal.show_distance = getattr(self.app, "plot_show_distance", False)
+        self.from_cal._app = self.app             # (its days read through App.plot_day)
         self.from_cal.setAvgPaceSource(self.app.data_dir, self._avg_pace_cache, self._avg_pace_months_loaded,
                                        self.app.plot_pace_from_voltage(), self._avg_read_times)
         from_col.addWidget(self.from_cal)
@@ -9974,6 +10149,7 @@ class SwimDateRangeDialog(QDialog):
         self._keep_highlight_visible(self.to_cal)
         self._style_calendar_dates(self.to_cal, data_dates)
         self.to_cal.show_distance = getattr(self.app, "plot_show_distance", False)
+        self.to_cal._app = self.app             # (its days read through App.plot_day)
         self.to_cal.setAvgPaceSource(self.app.data_dir, self._avg_pace_cache, self._avg_pace_months_loaded,
                                      self.app.plot_pace_from_voltage(), self._avg_read_times)
         to_col.addWidget(self.to_cal)
@@ -10012,7 +10188,7 @@ class SwimDateRangeDialog(QDialog):
         self.app.register_pump_button(self.pump_btn)    # red and down while the pump runs (v15.8)
         self.ok_btn.clicked.connect(self._ok_if_data)
         self.close_btn.clicked.connect(self.reject)
-        self.pump_btn.clicked.connect(lambda: self.app.OnOff_confirm(self))
+        self.pump_btn.clicked.connect(self.app.pump_off_now)   # (off only, one touch)
         btn_layout.addWidget(self.ok_btn)
         btn_layout.addWidget(self.close_btn)
         btn_layout.addWidget(self.pump_btn)
@@ -10251,6 +10427,13 @@ class SwimPlotWindow(QDialog):
             for name, value in kept.items():
                 setattr(self, name, value.copy() if isinstance(value, np.ndarray) else value)
             ok = True
+        elif self._cut_from_kept(store, key):
+            # days inside a range already prepared: cut out of it, not
+            # built again (Bill, 2026-12-02: "the data needed is a subset of
+            # the full prior month and this month that was initially loaded
+            # and shouldn't need to be loaded again.")
+            self._prepare_display_arrays()
+            ok = True
         else:
             self._progress_cb = progress
             try:
@@ -10271,6 +10454,75 @@ class SwimPlotWindow(QDialog):
         if ok and getattr(self, "loading_label", None) is not None:
             self.loading_label.setText("")       # (ready: no full-screen "Please wait")
         return ok
+
+    def _cut_from_kept(self, store, key):
+        """The chosen days cut out of a prepared range that holds them
+        (_built_store), as build_arrays would make them on their own: the
+        rows of those days (each row has its day; a gap's filler rows carry
+        the day before the gap, so the filler into the first day is left
+        out, and the one after the last day is cut off at its last real
+        row), the times, distance and row numbers counted from the first
+        row. Only if those days' logs are unchanged and their recording
+        interval (median, as build_arrays works it out) is the range's:
+        otherwise False and they're built. (A pause in the first 2 s of
+        the first day may keep its compressed filler where a fresh build
+        wouldn't: CLUSTER_SEC.) 12 s for three weeks became about 1 s."""
+        data_dir, master, f, t, times = key
+        for (k_dir, k_master, k_f, k_t, k_times), kept in reversed(list(store.items())):
+            if (k_dir, k_master) != (data_dir, master) or not (k_f <= f and t <= k_t):
+                continue
+            i0 = (f - k_f).days
+            if tuple(k_times[i0:i0 + len(times)]) != tuple(times):
+                continue
+            if "short_gap_array" not in kept or "full_gap_array" not in kept:
+                continue
+            # the recording interval these days alone give (their rows are
+            # kept by load_csv_range: read again only if a log changed)
+            plot_store = self.app.__dict__.get("_plot_store", {})
+            day_times, d = [], f
+            while d <= t:
+                parsed = plot_store.get((data_dir, master, d))
+                if parsed is None:
+                    if os.path.isfile(os.path.join(data_dir, f"{d.isoformat()}.csv")):
+                        return False        # a day not read yet: build it
+                else:
+                    day_times.append(np.asarray(parsed[1][0], dtype=float))
+                d += timedelta(days=1)
+            all_t = np.sort(np.concatenate(day_times)) if day_times else np.array([])
+            if len(all_t) == 0:
+                return False
+            dt = float(np.median(np.diff(all_t))) if len(all_t) > 1 else None
+            kept_dt = kept.get("derived_dt")
+            # (the same up to rounding: build_arrays takes it from times
+            # counted from the range's first row)
+            if dt is None or dt <= 0 or kept_dt is None or abs(dt - kept_dt) > 1e-6:
+                continue
+            dt = kept_dt
+            arrays = {}
+            for name in ("short_gap_array", "full_gap_array"):
+                a = kept[name]
+                rows = np.nonzero((a[:, 6] >= f.toordinal()) & (a[:, 6] <= t.toordinal()))[0]
+                if len(rows) == 0:
+                    return False
+                real = rows[a[rows, 12] == np.floor(a[rows, 12])]
+                first, last = real[0], real[-1]
+                part = a[first:last + 1].copy()
+                if not np.array_equal(np.nonzero((part[:, 6] >= f.toordinal())
+                                                 & (part[:, 6] <= t.toordinal()))[0],
+                                      np.arange(len(part))):
+                    return False            # (days not one stretch: build)
+                dist_before = a[first - 1, 3] if first > 0 else 0.0
+                part[:, 0] = np.arange(len(part))       # Idx
+                part[:, 1] -= part[0, 1]                # plot time
+                part[:, 11] -= part[0, 11]              # real time
+                part[:, 3] -= dist_before               # distance from the first day
+                part[:, 12] -= part[0, 12]              # CSV row
+                arrays[name] = part
+            self.derived_dt = dt
+            self.short_gap_array = arrays["short_gap_array"]
+            self.full_gap_array = arrays["full_gap_array"]
+            return True
+        return False
 
     def build_arrays(self):
         # Load CSV(s) for the selected date range (epoch timestamps),
@@ -10326,56 +10578,68 @@ class SwimPlotWindow(QDialog):
             dt = self.app.data_interval_sec
         self.derived_dt = dt
 
-        short_rows = []
-        full_rows  = []
-
         # ------------------------------------------------------------
-        # INITIALIZE TIMELINES
+        # THE PLOT'S ROWS, as numpy columns (Bill, 2026-12-03: "Yes, go
+        # ahead with option 1": built row by row in Python, three weeks
+        # took 7.3 s). The same rows as that loop made, value for value:
+        # the running totals (the compressed time line, the full array's
+        # gap fillers) are added up in the same order, so they round the
+        # same; only the gaps (a few hundred) are gone through one by one.
+        #
+        # Every logged row goes into both arrays: the full one on real
+        # time, the compressed one ("short") on a time line that inside a
+        # gap moves on only by the last normal step. A gap gets filler rows
+        # (Pace 7.0) in both. Two more columns on every row of both arrays
+        # (Bill, 2026-11-01: "Compress has got to show all gaps as (3 sec?)
+        # ... yet the legend and coordinate box can't. They still need to
+        # show the same values for every spot picked in the swim."): the
+        # REAL time (the compressed array's fillers: the moment the gap
+        # began), and the source position -- the CSV row number, a filler a
+        # fraction between the rows its gap lies between -- so a
+        # Compress/Expand puts the cursor on the same spot of the swim in
+        # the other array.
         # ------------------------------------------------------------
-        last_real_t = real_times[0]      # real time from CSV
-        last_t      = last_real_t        # full-gap timeline (real)
-        last_syn_t  = last_real_t        # short-gap synthetic timeline
+        T     = np.asarray(time_raw, dtype=float)
+        rt    = T - t0                                  # real time, from the first row
+        n     = len(rt)
+        date  = np.asarray(date_raw, dtype=float)
+        dist  = np.asarray(dist_raw, dtype=float)
+        seg   = np.asarray(segment_raw, dtype=float)
+        frame = np.asarray(frame_raw, dtype=float)
+        nan4  = [float("nan")] * 4
 
-        last_p      = pace_raw[0]
-        last_d      = dist_raw[0]
-        last_seg    = segment_raw[0]
-        last_frame  = frame_raw[0]
-        last_date   = date_raw[0]
-
-        # First row goes into both arrays
-        last_ch, last_cw = comh_raw[0], comw_raw[0]
-        last_zn, last_zs = zone_raw[0], zones_raw[0]
-        # Two more columns on every row of both arrays (Bill, 2026-11-01:
-        # "Compress has got to show all gaps as (3 sec?) ... yet the legend
-        # and coordinate box can't. They still need to show the same values
-        # for every spot picked in the swim."): the REAL time (the gap
-        # fillers of the compressed array: the moment the gap began), and
-        # the source position -- the CSV row number, a filler a fraction
-        # between the rows its gap lies between -- so a Compress/Expand
-        # puts the cursor on the same spot of the swim in the other array.
-        short_rows.append([last_syn_t, last_p, last_d, last_seg, last_frame, last_date, last_ch, last_cw, last_zn, last_zs,
-                           last_real_t, 0.0])
-        full_rows.append([last_t,      last_p, last_d, last_seg, last_frame, last_date, last_ch, last_cw, last_zn, last_zs,
-                           last_real_t, 0.0])
-
-        # Track last normal delta for synthetic time
-        last_delta_real = dt
-
-        # ------------------------------------------------------------
-        # GAP DETECTOR
-        # ------------------------------------------------------------
-        # A real pause (out of the lane, Suspend) lasts seconds. Rows are
-        # written from the program loop, so they come a little early or
-        # late, and a range can mix recording rates (5 and 15 per second):
-        # a gap needs BOTH 1.5 x the typical interval and MIN_GAP_SEC.
-        # (Up to v15.1 only the 1.5 x rule: a mixed-rate day drew a spike
-        # to 7:00 at every slower row.)
+        # GAP DETECTOR: a real pause (out of the lane, Suspend) lasts
+        # seconds. Rows are written from the program loop, so they come a
+        # little early or late, and a range can mix recording rates (5 and
+        # 15 per second): a gap needs BOTH 1.5 x the typical interval and
+        # MIN_GAP_SEC. (Up to v15.1 only the 1.5 x rule: a mixed-rate day
+        # drew a spike to 7:00 at every slower row.)
         MIN_GAP_SEC = 1.0
+        step = np.diff(rt)                              # step[i-1]: row i-1 -> row i
+        gap = step >= max(dt * 1.5, MIN_GAP_SEC)
 
-        def gap_detector(last_real_t, new_real_t, dt):
-            delta = new_real_t - last_real_t
-            return delta >= max(dt * 1.5, MIN_GAP_SEC)
+        # The compressed time line: +the real step, or in a gap +the last
+        # normal step before it (dt before the first one)
+        normal = np.where(gap, np.nan, step)
+        # seen: the last normal step at or before each step (-1: none yet);
+        # at a gap that's the last one before it
+        seen = np.where(gap, -1, np.arange(len(step)))
+        np.maximum.accumulate(seen, out=seen)
+        last_normal = np.where(seen >= 0, normal[np.maximum(seen, 0)], dt)
+        inc = np.where(gap, last_normal, step)
+        syn = np.add.accumulate(np.concatenate(([rt[0]], inc)))
 
+        # The logged rows, both arrays (columns after Idx: time, Pace,
+        # distance, segment, frame, date, CoM_h, CoM_w, zone, zones, real
+        # time, CSV row)
+        cols = [np.asarray(pace_raw, dtype=float), dist, seg, frame, date,
+                np.asarray(comh_raw, dtype=float), np.asarray(comw_raw, dtype=float),
+                np.asarray(zone_raw, dtype=float), np.asarray(zones_raw, dtype=float),
+                rt, np.arange(n, dtype=float)]
+        full_real = np.column_stack([rt] + cols)
+        short_real = np.column_stack([syn] + cols)
+
+        # GAP FILLERS, one gap at a time.
         # A CLUSTER of pauses with only moments of swimming between them
         # (getting out, putting the cover back: the camera loses and finds
         # the swimmer again and again) is ONE pause when compressed: a
@@ -10384,126 +10648,67 @@ class SwimPlotWindow(QDialog):
         # "there is a gap that will not compress" -- ten pauses in 51 s at
         # 18:55 got ten fillers, ~25 s wide on the plot. Day boundaries
         # always keep theirs.
+        # A long gap (e.g. the ~20 hours between one day's swim session and
+        # the next) doesn't need a filler row every dt seconds -- that
+        # exploded full_gap_array to millions of rows for a month-long range
+        # (measured: 11.3M rows, ~28s of a ~37s on_plot). Cap the row count
+        # per gap; the true elapsed time is still spanned exactly (just with
+        # coarser spacing), so the "showing gaps" plateau still reads
+        # correctly on the plot. Day-boundary gaps get a wider fixed
+        # placeholder (~0.5 "virtual" hour at the recording rate) than an
+        # ordinary in-session pause, so day divisions are visually
+        # distinguishable on the plot instead of looking like just another
+        # short pause.
         CLUSTER_SEC = 2.0
+        MAX_GAP_FILL_ROWS = 200
+        DAY_BOUNDARY_FILL_ROWS = int(1800 / dt)  # ~0.5 hr placeholder width
         prev_gap_end_t = None
+        full_parts, short_parts = [], []
+        start = 0                                       # logged rows not placed yet
+        for i in (np.nonzero(gap)[0] + 1).tolist():     # row i comes after a gap
+            last_t, new_t = float(rt[i - 1]), float(rt[i])
+            real_gap = new_t - last_t
+            max_fill = int(real_gap // dt)
+            short_fill = min(int(4.0 // dt), max_fill)
+            same_day = date[i] == date[i - 1]
+            if (prev_gap_end_t is not None and same_day
+                    and last_t - prev_gap_end_t < CLUSTER_SEC):
+                short_fill = 0          # same cluster: one filler already shown
+            prev_gap_end_t = new_t
+            cap = MAX_GAP_FILL_ROWS if same_day else DAY_BOUNDARY_FILL_ROWS
+            full_fill = min(max_fill, cap)
+            fill_step = (real_gap / full_fill) if full_fill > 0 else dt
+            # carried from the row before the gap
+            keep = [7.0, float(dist[i - 1]), float(seg[i - 1]), float(frame[i - 1]), float(date[i - 1])] + nan4
 
-        # ------------------------------------------------------------
-        # MAIN LOOP
-        # ------------------------------------------------------------
-        for i in range(1, len(real_times)):
+            full_parts.append(full_real[start:i])
+            short_parts.append(short_real[start:i])
+            start = i
+            if full_fill > 0:
+                t_full = np.add.accumulate(np.concatenate(([last_t], np.full(full_fill, fill_step))))[1:]
+                k = np.arange(1, full_fill + 1)
+                block = np.empty((full_fill, 12))
+                block[:, 0] = t_full
+                block[:, 1:10] = keep
+                block[:, 10] = t_full
+                block[:, 11] = (i - 1) + k / (full_fill + 1)
+                full_parts.append(block)
+            if short_fill > 0:
+                k = np.arange(1, short_fill + 1)
+                block = np.empty((short_fill, 12))
+                block[:, 0] = syn[i - 1]                # frozen: the time line moves on after
+                block[:, 1:10] = keep
+                block[:, 10] = last_t
+                block[:, 11] = (i - 1) + k / (short_fill + 1)
+                short_parts.append(block)
+        full_parts.append(full_real[start:])
+        short_parts.append(short_real[start:])
 
-            new_real_t = real_times[i]
-            new_p      = pace_raw[i]
-            new_d      = dist_raw[i]
-            new_seg    = segment_raw[i]
-            new_frame  = frame_raw[i]
-            new_date   = date_raw[i]
-
-            delta_real = new_real_t - last_real_t
-
-            if gap_detector(last_real_t, new_real_t, dt):
-
-                # ----------------------------------------------------
-                # GAP FOUND
-                # ----------------------------------------------------
-                real_gap = new_real_t - last_real_t
-                max_fill = int(real_gap // dt)
-                short_fill = min(int(4.0 // dt), max_fill)
-                if (prev_gap_end_t is not None and new_date == last_date
-                        and last_real_t - prev_gap_end_t < CLUSTER_SEC):
-                    short_fill = 0          # same cluster: one filler already shown
-                prev_gap_end_t = new_real_t
-
-                # ====================================================
-                # FULL-GAP FILL (REAL TIME)
-                # ====================================================
-                # A long gap (e.g. the ~20 hours between one day's swim
-                # session and the next) doesn't need a filler row every
-                # dt seconds — that exploded full_gap_array to millions
-                # of rows for a month-long range (measured: 11.3M rows,
-                # ~28s of a ~37s on_plot). Cap the row count per gap; the
-                # true elapsed time is still spanned exactly (just with
-                # coarser spacing), so the "showing gaps" plateau still
-                # reads correctly on the plot.
-                #
-                # Day-boundary gaps get a wider fixed placeholder (~0.5
-                # "virtual" hour at the recording rate) than an ordinary
-                # in-session pause, so day divisions are visually
-                # distinguishable on the plot instead of looking like
-                # just another short pause.
-                MAX_GAP_FILL_ROWS = 200
-                DAY_BOUNDARY_FILL_ROWS = int(1800 / dt)  # ~0.5 hr placeholder width
-                crosses_day = (new_date != last_date)
-                cap = DAY_BOUNDARY_FILL_ROWS if crosses_day else MAX_GAP_FILL_ROWS
-                full_fill_count = min(max_fill, cap)
-                full_fill_step  = (real_gap / full_fill_count) if full_fill_count > 0 else dt
-
-                t_full = last_t
-                for k in range(full_fill_count):
-                    t_full += full_fill_step
-                    full_rows.append([t_full, 7.0, last_d, last_seg, last_frame, last_date] + [float("nan")] * 4
-                                     + [t_full, (i - 1) + (k + 1) / (full_fill_count + 1)])
-
-                # ====================================================
-                # SHORT-GAP FILL (SYNTHETIC TIME — FROZEN)
-                # ====================================================
-                for k in range(short_fill):
-                    short_rows.append([last_syn_t, 7.0, last_d, last_seg, last_frame, last_date] + [float("nan")] * 4
-                                      + [last_real_t, (i - 1) + (k + 1) / (short_fill + 1)])
-
-                # ====================================================
-                # ADVANCE TIMELINES AFTER GAP
-                # ====================================================
-
-                # FULL-GAP timeline jumps to real time
-                last_t = new_real_t
-
-                # SHORT-GAP timeline advances ONLY by last normal delta
-                last_syn_t = last_syn_t + last_delta_real
-
-                # Update real time tracker
-                last_real_t = new_real_t
-
-            else:
-                # ----------------------------------------------------
-                # NO GAP — NORMAL ROW
-                # ----------------------------------------------------
-
-                # FULL-GAP timeline uses real time
-                last_t = new_real_t
-
-                # SHORT-GAP timeline advances by real delta
-                last_syn_t = last_syn_t + delta_real
-
-                # Update last normal delta
-                last_delta_real = delta_real
-
-                # Update real time tracker
-                last_real_t = new_real_t
-
-            # --------------------------------------------------------
-            # APPEND REAL ROW TO BOTH ARRAYS
-            # --------------------------------------------------------
-            last_p     = new_p
-            last_d     = new_d
-            last_seg   = new_seg
-            last_frame = new_frame
-            last_date  = new_date
-
-            full_rows.append([last_t,     last_p, last_d, last_seg, last_frame, last_date,
-                              comh_raw[i], comw_raw[i], zone_raw[i], zones_raw[i], new_real_t, float(i)])
-            short_rows.append([last_syn_t, last_p, last_d, last_seg, last_frame, last_date,
-                               comh_raw[i], comw_raw[i], zone_raw[i], zones_raw[i], new_real_t, float(i)])
-
-        # ------------------------------------------------------------
-        # Insert Idx as column 0
-        # ------------------------------------------------------------
-        short_rows = [[i] + row for i, row in enumerate(short_rows)]
-        full_rows  = [[i] + row for i, row in enumerate(full_rows)]
-
-        # Convert to numpy arrays
-        self.short_gap_array = np.array(short_rows, dtype=float)
-        self.full_gap_array  = np.array(full_rows,  dtype=float)
+        # Idx as column 0
+        full = np.concatenate(full_parts)
+        short = np.concatenate(short_parts)
+        self.full_gap_array = np.column_stack([np.arange(len(full), dtype=float), full])
+        self.short_gap_array = np.column_stack([np.arange(len(short), dtype=float), short])
 
         return True
 
@@ -10932,7 +11137,7 @@ class SwimPlotWindow(QDialog):
             update_mini_label(_ps['idx'])
         overlay.toggle_btn.clicked.connect(on_toggle)
         overlay.plot_btn.clicked.connect(self.on_close)
-        overlay.pump_btn.clicked.connect(lambda: self.app.OnOff_confirm(self))
+        overlay.pump_btn.clicked.connect(self.app.pump_off_now)   # (off only, one touch)
         self.app.register_pump_button(overlay.pump_btn,
                                       " QPushButton { font-size: 11px; padding: 0px; border-width: 1px; }")
 
@@ -11708,9 +11913,15 @@ def redo_in_today(pace, dist, volts, table_pace, today):
     stay as swum. today: volts -> Pace (the table in use). Returns (paces,
     distances, every row redone?)."""
     f, redone = [], True
+    # today's Pace looked up once per voltage (logged to 3 decimals: a few
+    # dozen in a day), not once per row (2026-12-03: two months took 7 s)
+    at = {}
     for v, tp in zip(volts, table_pace):
         if v == v and tp == tp and v > 0 and tp > 0:          # (NaN != NaN: no ruler)
-            f.append(today(v) / tp)
+            pv = at.get(v)
+            if pv is None:
+                pv = at[v] = today(v)
+            f.append(pv / tp)
         else:
             f.append(1.0)
             redone = False
