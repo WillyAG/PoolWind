@@ -583,7 +583,7 @@ The swim's training video plays together with a plot of your swim:
 | Left click on the plot and drag | Moves the cursor and swim video through time or distance |
 | Right click on the plot and drag | Moves the entire plot and cursor left or right |
 | Click on the video | Turns the [zone highlight](#seeing-the-jets-zone-the-zone-highlight) on or off (swims recorded since it was added) |
-| **Pump** (the power symbol) | Turns the pool's pump on or off, after "Are you sure?" (**OK** / **Cancel**). Red while the pump runs, grey while it's off |
+| **Pump** (the power symbol) | Shown only while the pool's pump runs (red): turns it off, after "Are you sure?" (**OK** / **Cancel**). The pump is turned on from the main screen (**OnOff**) |
 | **Close** | Back to the calendars, to pick another day |
 
 <a id="master-vs-swimmer-datasets"></a>**Master vs Swimmer Pace-Volt:**
